@@ -12,6 +12,7 @@ __pycache__/
 outputs/
 runs/
 cache/
+docs/
 
 datasets/
 !releases/graz-grounded-vqa.zip
