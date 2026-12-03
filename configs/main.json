@@ -1,0 +1,37 @@
+{
+  "protocol": "davg-main-study-1",
+  "arms": [
+    "G1",
+    "G4",
+    "G5"
+  ],
+  "grounding_seeds": [
+    42,
+    43,
+    44
+  ],
+  "grounding": {
+    "epochs": 6,
+    "batch": 8,
+    "lr": 0.0003,
+    "contrastive": 0.0,
+    "margin": 0.2
+  },
+  "fusion": {
+    "seed": 42,
+    "epochs": 2,
+    "microbatch": 2,
+    "effective_batch": 8,
+    "lr": 5e-05
+  },
+  "training_cap_per_finding": 0,
+  "evaluation_batch": 4,
+  "max_new_tokens": 28,
+  "bootstrap_repeats": 2000,
+  "primary_metrics": [
+    "mean_iou",
+    "joint_iou50"
+  ],
+  "initialization": "fresh_foundation",
+  "mode": "main"
+}

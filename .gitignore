@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.env
+.ipynb_checkpoints/
+*.pt
+*.safetensors
+*.zip
+*.bundle
+outputs/
+runs/
+cache/
+
+datasets/
+!releases/graz-grounded-vqa.zip

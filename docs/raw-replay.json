@@ -1,0 +1,10 @@
+{
+  "archive_fingerprint": "9fe202e1eae7e66e41bf6c347c41c5ff13c51d6a9bcc8802100aaf24900e5d05",
+  "csv_sha256": "55a53cbe9673e5f29ef0f2f6074ae791f1c27a3b48efadcd0b771225ff6379e8",
+  "qa": 11854,
+  "split_sha256": {
+    "train.jsonl": "6c73d4cb1b5b5f7eb76ca7ef61a08cd979c16ffa75bdf05b221735aaf1fc4bd0",
+    "validation.jsonl": "63f17b132f62d8f4943262796c7de94c21a8741a2f655c4ba39f97ec4d4ab1ec",
+    "test.jsonl": "2fa158b8b3ac048f2475ad4d9c808029631ab183fd108cb40e8cadb8d74a3ba7"
+  }
+}

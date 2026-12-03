@@ -1,0 +1,105 @@
+{
+  "schema": "graz-grounded-vqa-1",
+  "config": "D5",
+  "audit_sha256": "6afd9f7b7ade2a5fbd1fbdfde7ecb1ce9a7a276baea7dbbf636cac16ee6c9340",
+  "raw_replay": {
+    "archive_fingerprint": "9fe202e1eae7e66e41bf6c347c41c5ff13c51d6a9bcc8802100aaf24900e5d05",
+    "csv_sha256": "55a53cbe9673e5f29ef0f2f6074ae791f1c27a3b48efadcd0b771225ff6379e8",
+    "qa": 11854,
+    "split_sha256": {
+      "train.jsonl": "6c73d4cb1b5b5f7eb76ca7ef61a08cd979c16ffa75bdf05b221735aaf1fc4bd0",
+      "validation.jsonl": "63f17b132f62d8f4943262796c7de94c21a8741a2f655c4ba39f97ec4d4ab1ec",
+      "test.jsonl": "2fa158b8b3ac048f2475ad4d9c808029631ab183fd108cb40e8cadb8d74a3ba7"
+    }
+  },
+  "v1_reference": {
+    "L1.jsonl": "7dcebd487f5e92cff3357a3480d85d4538fdf5c358d3d6de2e5294052fd8e309",
+    "L2.jsonl": "734f811461d417438c7e04f2f727941cc42ae8c03da473731d11b5e57166ee0e",
+    "L2_seed.jsonl": "e6bbd6fa84a19f9d76db8b597ea04ec920ebaa3fc24e5a02a6581af88997b201",
+    "patient_splits.json": "136c6924f5569ca30a6229db3b9c155f9f7e5e1ca71bb65e8cdff367bc06be55"
+  },
+  "files": {
+    "train.jsonl": "6c73d4cb1b5b5f7eb76ca7ef61a08cd979c16ffa75bdf05b221735aaf1fc4bd0",
+    "validation.jsonl": "63f17b132f62d8f4943262796c7de94c21a8741a2f655c4ba39f97ec4d4ab1ec",
+    "test.jsonl": "2fa158b8b3ac048f2475ad4d9c808029631ab183fd108cb40e8cadb8d74a3ba7"
+  },
+  "summary": {
+    "train": {
+      "qa": 8842,
+      "images": 6944,
+      "patients": 2440,
+      "levels": {
+        "L1": 8429,
+        "L2": 413
+      },
+      "findings": {
+        "fracture": 7773,
+        "periostealreaction": 286,
+        "pronatorsign": 259,
+        "softtissue": 268,
+        "metal": 155,
+        "boneanomaly": 76,
+        "bonelesion": 22,
+        "foreignbody": 3
+      },
+      "multi_question_images": 1639,
+      "v1_qa": 2333,
+      "no_documented_prior_use_patients": 830
+    },
+    "validation": {
+      "qa": 1531,
+      "images": 1182,
+      "patients": 483,
+      "levels": {
+        "L1": 1461,
+        "L2": 70
+      },
+      "findings": {
+        "fracture": 1391,
+        "periostealreaction": 38,
+        "softtissue": 39,
+        "pronatorsign": 21,
+        "metal": 20,
+        "bonelesion": 3,
+        "boneanomaly": 17,
+        "foreignbody": 2
+      },
+      "multi_question_images": 304,
+      "v1_qa": 188,
+      "no_documented_prior_use_patients": 234
+    },
+    "test": {
+      "qa": 1481,
+      "images": 1143,
+      "patients": 488,
+      "levels": {
+        "L1": 1392,
+        "L2": 89
+      },
+      "findings": {
+        "fracture": 1366,
+        "metal": 31,
+        "periostealreaction": 21,
+        "pronatorsign": 17,
+        "softtissue": 31,
+        "boneanomaly": 11,
+        "bonelesion": 4
+      },
+      "multi_question_images": 298,
+      "v1_qa": 114,
+      "no_documented_prior_use_patients": 232
+    }
+  },
+  "review_status": "annotation_derived_unreviewed",
+  "caveat": "No documented prior use is not proof of independent evaluation.",
+  "split_rule": "frozen 06A patient split, V1 retained",
+  "generator_source": {
+    "davg.reference.archived_protocol": "dbdb43aeb1b5d669411c0aff6b66a34a45fcc4a28e92d463c5d9081e9977c0dd",
+    "expansion": "2692087d13a35bb85f5f6f58d4510dee08e068f6d6a4a80ba9337e48a075f267"
+  },
+  "dataset_name": "Graz Grounded VQA",
+  "dataset_version": "1.0.0",
+  "source_dataset": "GRAZPEDWRI-DX",
+  "construction_protocol": "D5",
+  "total_qa": 11854
+}

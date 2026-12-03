@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "davg-research"
+version = "0.2.0.dev0"
+description = "Domain-enhanced asymmetric visual grounding research pipeline"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3", "Pillow==11.3.0", "tqdm>=4.66,<5"]
+[project.optional-dependencies]
+gpu = ["torch>=2.6", "transformers==4.57.1", "accelerate>=1.2,<2", "huggingface-hub>=0.34,<1", "safetensors>=0.5,<1", "scikit-learn>=1.5,<2"]
+test = ["pytest>=8,<10"]
+[project.scripts]
+davg-data = "davg.release:main"
+davg-train = "davg.train:main"
+davg-foundation = "davg.foundation:main"
+davg-report = "davg.metrics:main"
+[tool.setuptools.packages.find]
+where = ["src"]
