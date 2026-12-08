@@ -17,12 +17,25 @@ from .training import fit_fusion
 from .metrics import report
 
 
+SMOKE_QA_LIMITS = {
+    'train': {'L1': 256, 'L2': 32},
+    'validation': {'L1': 32, 'L2': 16},
+}
+
+
 def subset(rows, cap, smoke):
-    # Sampling is training-only. A fixed deterministic roster is shared across arms.
-    if smoke:
-        buckets=defaultdict(list)
-        for r in rows: buckets[r['public']['level']].append(r)
-        return [r for level in sorted(buckets) for r in buckets[level][:8]]
+    if smoke and rows:
+        limits = SMOKE_QA_LIMITS[rows[0]['public']['split']]
+        buckets = defaultdict(list)
+        for row in rows:
+            buckets[row['public']['level']].append(row)
+        rng = random.Random(42)
+        return [
+            row
+            for level, limit in limits.items()
+            for row in rng.sample(buckets[level], min(limit, len(buckets[level])))
+        ]
+    # Class-based sampling for the full run is used only on the training split.
     if not cap: return rows
     buckets=defaultdict(list)
     for r in rows: buckets[r['gold']['answer_class']].append(r)
@@ -58,6 +71,7 @@ def verify_foundation(config, receipt_path, dataset, anchors, smoke):
         checksum = sha(path)
         if checksum != config['anchor_sha256'][name] or checksum != receipt['checkpoints'][name]['sha256']:
             raise ValueError(f'Foundation checkpoint checksum mismatch for {name}')
+    return protocol
 
 
 def main():
@@ -74,7 +88,7 @@ def main():
     if not 1<=cfg['fusion']['microbatch']<=cfg['fusion']['effective_batch']: raise ValueError('Invalid batch')
     dataset=Path(args.dataset); manifest=json.loads((dataset/'manifest.json').read_text())
     anchors={'DirectF2':Path(args.direct_f2),'A1':Path(args.a1)}
-    verify_foundation(cfg, args.foundation_receipt, dataset, anchors, args.smoke)
+    foundation_protocol = verify_foundation(cfg, args.foundation_receipt, dataset, anchors, args.smoke)
     commit=git_commit()
     code={str(f.relative_to(Path(__file__).parent)):sha(f) for f in sorted(Path(__file__).parent.rglob('*.py'))}
     protocol=dict(config=cfg,dataset_sha256=sha(dataset/'manifest.json'),kernel=REFERENCE_SHA,code=code,git_commit=commit,smoke=args.smoke,
@@ -82,7 +96,6 @@ def main():
     lock=run/'protocol.json'
     if lock.exists() and digest(json.loads(lock.read_text()))!=digest(protocol): raise ValueError('Run protocol changed; select a new run directory')
     if args.stage=='evaluate' and not lock.exists(): raise ValueError('No trained run')
-    save_json(lock,protocol)
     arms=[args.arm] if args.arm else cfg['arms']; seeds=[args.seed] if args.seed is not None else cfg['grounding_seeds']
     if any(a not in cfg['arms'] for a in arms) or any(s not in cfg['grounding_seeds'] for s in seeds): raise ValueError('Condition not in locked config')
     if args.stage=='fit':
@@ -90,13 +103,25 @@ def main():
         validation=subset(load_split(dataset,manifest,'validation'),0,args.smoke)
         rows=train+validation
         if {r['gold']['patient_id'] for r in train}&{r['gold']['patient_id'] for r in validation}: raise ValueError('Patient overlap')
-        save_json(run/'train_roster.json', {'qa_ids':[r['public']['qa_id'] for r in train], 'validation_ids':[r['public']['qa_id'] for r in validation]})
+        roster = {
+            'qa_ids': [row['public']['qa_id'] for row in train],
+            'validation_ids': [row['public']['qa_id'] for row in validation],
+        }
+        if args.smoke and (
+            foundation_protocol.get('train_ids') != digest(roster['qa_ids'])
+            or foundation_protocol.get('validation_ids') != digest(roster['validation_ids'])
+        ):
+            raise ValueError('Smoke foundation and fit rosters differ. Train a fresh foundation in a new smoke run directory.')
     else:
         rows=load_split(dataset,manifest,'test')
         for arm in arms:
             for seed in seeds:
                 directory=run/'conditions'/f'{arm}_{seed}'
                 if not (directory/'fit_receipt.json').exists(): raise FileNotFoundError(f'Untrained condition: {directory}')
+    save_json(lock,protocol)
+    if args.stage=='fit':
+        save_json(run/'train_roster.json', roster)
+        print(f'Fit roster: {len(train)} train QA, {len(validation)} validation QA', flush=True)
     # No test records are loaded during fit. Frozen feature extraction uses only stage images.
     transformers.set_seed(42)
     name,rev=k.PROBE07_MODELS['medgemma']; model,processor=k.ao_loader(name,rev,os.getenv('HF_TOKEN'))

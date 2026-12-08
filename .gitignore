@@ -16,3 +16,10 @@ docs/
 
 datasets/
 !releases/graz-grounded-vqa.zip
+/docs
+/manuscript-en-translation
+/manuscript-en
+/manuscript-vi
+/notebooks
+/scripts
+/docs

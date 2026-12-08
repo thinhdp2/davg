@@ -1,0 +1,59 @@
+{
+  "version": "davg-ablation-1",
+  "main_revision": "3770884214398546f752a878fcf87b6622a771c3",
+  "grounding_seeds": [42],
+  "fusion_seed": 42,
+  "core": {
+    "R1": {"group": "role_routing", "grounding": "G1", "sources": ["medgemma", "skelex"], "regions": "quadrants", "mass": "none"},
+    "R3": {"group": "role_routing", "grounding": "G4", "sources": ["medgemma", "skelex"], "regions": "quadrants", "mass": "none"},
+    "R4": {"group": "role_routing", "grounding": "G4", "sources": ["skelex"], "regions": "quadrants", "mass": "none"},
+    "T1": {"group": "token_representation", "grounding": "G4", "sources": ["medgemma"], "regions": "pooled", "mass": "none"},
+    "T2": {"group": "token_representation", "grounding": "G4", "sources": ["medgemma"], "regions": "repeated", "mass": "none"},
+    "T4": {"group": "token_representation", "grounding": "G4", "sources": ["medgemma"], "regions": "nine_bands", "mass": "none"},
+    "T5": {"group": "token_representation", "grounding": "G4", "sources": ["medgemma"], "regions": "sixteen_bands", "mass": "none"},
+    "M1": {"group": "mass_aware", "grounding": "G4", "sources": ["medgemma"], "regions": "quadrants", "mass": "scaled"},
+    "M2": {"group": "mass_aware", "grounding": "G4", "sources": ["medgemma"], "regions": "quadrants", "mass": "embedded"}
+  },
+  "reference": {"R0": "G1", "R2": "G4", "T3": "G4", "M0": "G4"},
+  "contrasts": [["R2", "R3"], ["R2", "R4"], ["R1", "R0"], ["R2", "R0"], ["R3", "R1"], ["T3", "T1"], ["T3", "T2"], ["T4", "T3"], ["T5", "T4"], ["M1", "M0"], ["M2", "M0"]],
+  "hypotheses": {
+    "H1": {"title": "Domain-enhanced Visual Grounding", "evidence": ["G1", "G4", "G5"], "status": "MAIN_STUDY"},
+    "H2": {"title": "Question-conditioned Localization", "evidence": ["Fixed Grid", "Learned Spatial Prior", "Question-only Regression", "Region Switching"], "pending": ["B2", "B5", "G1-L1", "G4-L1", "EXT-04", "EXT-05"], "status": "PARTIAL"},
+    "H3": {"title": "Grounding-to-Answering", "evidence": ["Predicted", "Oracle", "None", "Joint@50", "IoU–answer analysis"], "pending": ["Independent MedGemma LoRA", "Matched Grid Refinement"], "status": "PARTIAL"},
+    "H4": {"title": "Regional Evidence Utilization", "evidence": ["Predicted", "Oracle", "Wrong", "Random", "Mean", "None"], "status": "MAIN_STUDY"},
+    "H5": {"title": "Asymmetric Encoder Role Routing", "evidence": ["R0", "R1", "R2", "R3"], "extension": "EXT-08", "status": "CODE_AVAILABLE"}
+  },
+  "etra": {
+    "ETRA-01": {"title": "Evidence Token Intervention", "modes": ["original", "shuffle", "drop", "replace"], "edit_seed": 42, "status": "CODE_AVAILABLE"},
+    "ETRA-02": {"title": "Spatial Diversity", "arms": ["T2", "T3"], "status": "CODE_AVAILABLE"},
+    "ETRA-03": {"title": "Evidence Token Number", "arms": {"K1": "T1", "K4": "T3", "K9": "T4", "K16": "T5"}, "status": "CODE_AVAILABLE"},
+    "ETRA-04": {"title": "Efficiency Analysis", "arms": ["K1", "K4", "K9", "K16"], "qa_per_level": 32, "warmup_batches": 2, "repeats": 3, "status": "CODE_AVAILABLE"},
+    "ETRA-05": {"status": "UNVERIFIED_DEFINITION"}
+  },
+  "extensions": {
+    "EXT-01": "Mass-aware Regional Evidence",
+    "EXT-02": "Global–Regional Decomposition",
+    "EXT-03": "Contextual ROI vs. Pixel Crop",
+    "EXT-04": "Image Feature Intervention",
+    "EXT-05": "Question Paraphrase",
+    "EXT-06": "Box Decoding Sensitivity",
+    "EXT-07": "Non-fracture Failure Analysis",
+    "EXT-08": "SKELEX-only Evidence (R4)",
+    "EXT-09": "External Baselines",
+    "EXT-10": "Independent Test Cohort"
+  },
+  "inventory": {
+    "EXP-01": {"group": "audit", "status": "IMPLEMENTED", "scope": "Release checksums, split disjointness, Main Study roster and receipt checks"},
+    "EXP-02": {"group": "grounding_intervention", "status": "PARTIAL", "scope": "CPU fixed-grid and text controls available; feature swaps and matched L1 training pending"},
+    "EXP-03": {"group": "role_routing", "status": "IMPLEMENTED", "scope": "R1/R3/R4 fusion ablations with four evidence tokens and sealed R0/R2 references"},
+    "EXP-04": {"group": "token_representation", "status": "IMPLEMENTED", "scope": "T1/T2/T4/T5; T3 sealed reference; ETRA-01–04 registered separately"},
+    "EXP-05": {"group": "mass_aware", "status": "IMPLEMENTED", "scope": "M1/M2; M0 sealed reference; optional M3 deferred"},
+    "EXP-06": {"group": "global_regional", "status": "NOT_IMPLEMENTED", "scope": "Train independent controls and new regional pathways"},
+    "EXP-07": {"group": "non_fracture_analysis", "status": "IMPLEMENTED", "scope": "Sealed per-class results, IoU bins and eligible Predicted–Mean disagreements"},
+    "EXP-08": {"group": "decoder_analysis", "status": "PARTIAL", "scope": "Ground-truth distribution diagnostic; learned quantile selection requires sealed validation attention"},
+    "EXP-09": {"group": "paraphrase", "status": "MISSING_INPUT", "scope": "Requires approved, meaning-preserving paraphrase manifest"},
+    "EXP-10": {"group": "external_baselines", "status": "MISSING_INPUT", "scope": "Requires registered external protocol and verified compatible weights or training plan"},
+    "EXP-11": {"group": "challenge_evaluation", "status": "MISSING_INPUT", "scope": "Independent external cohort and challenge set pending"},
+    "EXP-12": {"group": "efficiency", "status": "PARTIAL", "scope": "ETRA-04 synchronized inference benchmark and available fit times"}
+  }
+}

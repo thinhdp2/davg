@@ -20,11 +20,14 @@ def main():
     if not torch.cuda.is_available() or torch.cuda.get_device_capability()[0] < 8 or not torch.cuda.is_bf16_supported(): raise RuntimeError('Native BF16 CUDA required')
     import transformers
     k=load(); dataset=Path(a.dataset); manifest=json.loads((dataset/'manifest.json').read_text()); cfg=json.loads(Path(a.config).read_text())
+    if a.smoke and cfg.get('mode') == 'main':
+        cfg = dict(cfg, mode='smoke', arms=['G4'], grounding_seeds=[42])
     if cfg.get('mode') != ('smoke' if a.smoke else 'main') or cfg.get('initialization') != 'fresh_foundation':
         raise ValueError('Choose the matching fresh foundation configuration')
     root=Path(a.run); root.mkdir(parents=True,exist_ok=True)
     train=subset(load_split(dataset,manifest,'train'),cfg['training_cap_per_finding'],a.smoke)
     validation=subset(load_split(dataset,manifest,'validation'),0,a.smoke)
+    print(f'Foundation roster: {len(train)} train QA, {len(validation)} validation QA', flush=True)
     protocol=dict(kind='main_study_foundation',kernel=REFERENCE_SHA,git_commit=git_commit(),dataset_sha256=sha(dataset/'manifest.json'),
         train_ids=digest([r['public']['qa_id'] for r in train]),validation_ids=digest([r['public']['qa_id'] for r in validation]),
         code={f.name: sha(f) for f in Path(__file__).parent.glob('*.py')},

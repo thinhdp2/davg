@@ -1,0 +1,13 @@
+{
+  "version": "davg-qwen3vl-1",
+  "seed": 42,
+  "model": ["Qwen/Qwen3-VL-4B-Instruct", "ebb281ec70b05090aa6165b016eac8ec08e71b17"],
+  "native_grid_limit": 32,
+  "native_vision_batch": 2,
+  "image_min_pixels": 3136,
+  "image_max_pixels": 262144,
+  "baseline": "V0",
+  "main_config": "configs/main.json",
+  "ablation_registry": "configs/ablation.json",
+  "benchmark": {"updates": 3, "warmup": 1, "microbatches": [2, 4, 8], "ce_atol": 0.025, "gradient_cosine_min": 0.99}
+}
